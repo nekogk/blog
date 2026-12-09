@@ -8,18 +8,18 @@ function escapeHtml(s) {
 }
 
 function normalizePath(key) {
-  return ('/' + key.replace(/^\/+|\/+$/g, '') + '/');   // 항상 "/2026/fourier/"
+  return ('/' + key.replace(/^\/+|\/+$/g, '') + '/');
 }
 
 function buildPreview(src) {
   const body = src.replace(/^\uFEFF?---\r?\n[\s\S]*?\r?\n---\r?\n?/, '');
   const out = [];
-  let started = false;   // 본문(제목이 아닌 첫 줄)에 들어섰는지
+  let started = false;
 
   for (const line of body.split(/\r?\n/)) {
     if (/^\s{0,3}#{1,6}\s/.test(line)) {
-      if (!started) continue;   // 글 맨 앞의 제목은 건너뛴다 (카드에 이미 제목이 있으니까)
-      break;                    // 본문 뒤에 다음 #이 나오면 거기서 끝
+      if (!started) continue;
+      break;
     }
     if (!line.trim()) continue;
     started = true;
@@ -37,7 +37,7 @@ async function fillPreview(el, path) {
     if (text) el.textContent = text;
     else el.remove();
   } catch {
-    el.remove();   // 미리보기를 못 불러와도 제목 카드는 그대로 둔다
+    el.remove();
   }
 }
 
@@ -52,7 +52,6 @@ async function main() {
         const path = normalizePath(key);
         return { path, year: path.split('/')[1], title: info.title, date: info.date };
       })
-      // 날짜 내림차순, 같은 날이면 경로 역순
       .sort((a, b) => b.date.localeCompare(a.date) || b.path.localeCompare(a.path));
 
     if (!posts.length) {
@@ -60,7 +59,6 @@ async function main() {
       return;
     }
 
-    // 정렬 순서를 유지하며 해별로 묶기 (폴더 이름 = 연도)
     const groups = [];
     for (const p of posts) {
       const last = groups[groups.length - 1];
@@ -68,7 +66,6 @@ async function main() {
       else groups.push({ year: p.year, posts: [p] });
     }
 
-    // 제목 카드를 먼저 그리고, 미리보기는 도착하는 대로 채운다
     listEl.innerHTML = PAGE_TITLE + groups.map(g => {
       return `
       <section class="year">

@@ -1,12 +1,7 @@
-// 모든 페이지가 공유하는 머리글(로고·검색창)과 바닥글, 넓은 화면의 사이드바(검색창·목차)
-// 각 HTML은 <div class="container"> 안에 본문만 두고, 이 스크립트가 앞뒤를 채움
 import { initSearch } from '/scripts/search.js';
 
 export const SITE_NAME = '도양록';
 const COPYRIGHT = '© 2026 Raeyon Kim. All rights reserved.';
-
-// 이 너비 이상이면 컨테이너 오른쪽에 사이드바(검색창·목차)를 띄움
-// 48rem(컨테이너) + 2rem + 12rem + 2rem = 64rem
 const WIDE = matchMedia('(min-width: 64rem)');
 
 function headerHtml() {
@@ -39,7 +34,6 @@ function sideHtml() {
   </aside>`;
 }
 
-// 넓은 화면이면 검색창을 사이드바로, 아니면 머리글로 옮김 (요소 하나를 옮기므로 입력 내용·상태가 유지됨)
 function placeSearch(header, slot) {
   const box = document.querySelector('.site-search');
   if (!box) return;
@@ -50,8 +44,6 @@ function placeSearch(header, slot) {
   if (focused) box.querySelector('input')?.focus();
 }
 
-// ── 목차 ──
-// article.js가 본문을 다 그린 뒤 setToc(본문)을 부름. 사이드바가 아직 없으면 기억해 두었다가 그림
 let tocSource = null;
 
 export function setToc(body) {
@@ -63,7 +55,6 @@ function renderToc() {
   const nav = document.querySelector('.site-toc');
   if (!nav) return;
 
-  // 본문의 h2–h6 중 article.js가 번호를 붙인 것
   const heads = tocSource ? [...tocSource.querySelectorAll('h2[data-num], h3[data-num], h4[data-num], h5[data-num], h6[data-num]')] : [];
   if (!heads.length) {
     nav.hidden = true;
@@ -104,7 +95,6 @@ function initLayout() {
   const container = document.querySelector('.container');
   if (!container) return;
 
-  // 이미 있으면(예전 HTML) 다시 넣지 않음
   if (!container.querySelector(':scope > .site-header')) container.insertAdjacentHTML('afterbegin', headerHtml());
   if (!container.querySelector(':scope > footer')) container.insertAdjacentHTML('beforeend', footerHtml());
 
